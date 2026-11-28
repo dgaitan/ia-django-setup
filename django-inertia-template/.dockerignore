@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.coverage
+__pycache__
+*.pyc
+staticfiles
+.env
+.env.*
+!.env.example
+frontend/node_modules
+frontend/dist
+.claude

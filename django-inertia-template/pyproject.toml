@@ -1,0 +1,67 @@
+[project]
+name = "project-name"
+version = "0.1.0"
+description = "Django + Inertia + React template"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=5.2,<6.0",
+    "inertia-django>=1.0",
+    "django-vite>=3.0",
+    "django-environ>=0.11",
+    "psycopg[binary]>=3.2",
+    "whitenoise>=6.7",
+    "gunicorn>=23.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "django-stubs[compatible-mypy]>=5.1",
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+    "pytest-cov>=6.0",
+    "factory-boy>=3.3",
+    "pre-commit>=4.0",
+    "pip-audit>=2.7",
+    "pytest-bdd>=9.0.1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["frontend", "node_modules", "staticfiles", ".claude"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ", "S", "C4", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
+"**/migrations/**" = ["E501"]
+
+[tool.mypy]
+plugins = ["mypy_django_plugin.main"]
+python_version = "3.12"
+strict = true
+exclude = ["frontend/", "node_modules/", ".*/migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings.dev"
+
+[[tool.mypy.overrides]]
+module = ["inertia.*", "django_vite.*", "environ.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+addopts = "--cov=apps --cov-report=term-missing --cov-fail-under=80 -q"
+
+[tool.coverage.run]
+omit = ["*/migrations/*", "*/tests/*"]
+
+# factory_boy's declarations (Sequence, SubFactory) are untyped upstream; keep strict mode
+# everywhere else and relax only the test factories.
+[[tool.mypy.overrides]]
+module = "apps.*.tests.factories"
+disallow_untyped_calls = false
